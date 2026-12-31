@@ -1,66 +1,108 @@
-
 "use client";
 
 import { useState } from "react";
 import Link from "next/link";
 
+import { useForm } from "react-hook-form";
+import { classValidatorResolver } from "@hookform/resolvers/class-validator";
+
+import { ForgotPasswordForm } from "../../src/validation/forms";
+
+const inputClass =
+  "mt-2 w-full rounded-xl border bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100";
+
 export default function ForgetPasswordPage() {
-  const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<ForgotPasswordForm>({
+    resolver: classValidatorResolver(ForgotPasswordForm),
+    mode: "onTouched",
+    defaultValues: {
+      email: "",
+    },
+  });
 
-    if (!email) {
-      alert("Please enter your email address.");
-      return;
-    }
-
+  const onSubmit = () => {
     setSubmitted(true);
   };
 
   return (
-    <main style={styles.container}>
-      <div style={styles.card}>
-        <div style={styles.icon}>🔐</div>
-
-        <h1 style={styles.heading}>Forgot Password?</h1>
-
-        <p style={styles.subtitle}>
-          Don't worry! Enter your email address and
-          we will help you reset your password.
-        </p>
-
-        {submitted ? (
-          <div style={styles.success}>
-            <h3>Request submitted!</h3>
-            <p>
-              If this email is registered, you will
-              receive instructions to reset your password.
-            </p>
+    <main className="flex flex-1 items-center justify-center bg-gradient-to-br from-indigo-50 via-white to-purple-50 px-4 py-12">
+      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-200/50 sm:p-8">
+        <div className="text-center">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-100 text-2xl font-bold text-indigo-600">
+            ?
           </div>
-        ) : (
-          <form onSubmit={handleSubmit}>
-            <label style={styles.label}>Email Address</label>
+
+          <h1 className="mt-5 text-3xl font-bold text-slate-900">
+            Forgot Password?
+          </h1>
+
+          <p className="mt-2 text-sm leading-6 text-slate-500">
+            Enter your email address to start the password recovery process.
+          </p>
+        </div>
+
+        <form
+          noValidate
+          onSubmit={handleSubmit(onSubmit)}
+          className="mt-8 space-y-5"
+        >
+          <div>
+            <label
+              htmlFor="email"
+              className="text-sm font-semibold text-slate-700"
+            >
+              Email Address
+            </label>
 
             <input
+              id="email"
               type="email"
-              placeholder="Enter your registered email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              style={styles.input}
-              required
+              placeholder="Enter your email"
+              autoComplete="email"
+              {...register("email")}
+              className={`${inputClass} ${
+                errors.email ? "border-red-400" : "border-slate-300"
+              }`}
             />
 
-            <button type="submit" style={styles.button}>
-              Reset Password
-            </button>
-          </form>
-        )}
+            {errors.email && (
+              <p className="mt-1 text-sm text-red-600">
+                {errors.email.message}
+              </p>
+            )}
+          </div>
 
-        <p style={styles.footer}>
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="w-full rounded-xl bg-indigo-600 px-4 py-3 font-semibold text-white shadow-lg shadow-indigo-200 transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            Continue
+          </button>
+
+          {submitted && (
+            <p
+              role="status"
+              className="rounded-xl bg-blue-50 p-3 text-sm text-blue-700"
+            >
+              Your email is valid. Actual password-reset emails are not
+              connected yet.
+            </p>
+          )}
+        </form>
+
+        <p className="mt-7 text-center text-sm text-slate-600">
           Remember your password?{" "}
-          <Link href="/login" style={styles.link}>
+          <Link
+            href="/login"
+            className="font-semibold text-indigo-600 hover:text-indigo-700"
+          >
             Back to Login
           </Link>
         </p>
@@ -68,83 +110,3 @@ export default function ForgetPasswordPage() {
     </main>
   );
 }
-
-const styles: { [key: string]: React.CSSProperties } = {
-  container: {
-    minHeight: "100vh",
-    display: "flex",
-    justifyContent: "center",
-    alignItems: "center",
-    background: "linear-gradient(135deg, #dbeafe, #ede9fe)",
-    padding: "20px",
-  },
-  card: {
-    width: "100%",
-    maxWidth: "420px",
-    background: "#ffffff",
-    padding: "40px",
-    borderRadius: "16px",
-    boxShadow: "0 10px 35px rgba(0,0,0,0.12)",
-    textAlign: "center",
-  },
-  icon: {
-    fontSize: "48px",
-    marginBottom: "15px",
-  },
-  heading: {
-    color: "#1e293b",
-    fontSize: "28px",
-    marginBottom: "12px",
-  },
-  subtitle: {
-    color: "#64748b",
-    fontSize: "14px",
-    lineHeight: "1.6",
-    marginBottom: "30px",
-  },
-  label: {
-    display: "block",
-    textAlign: "left",
-    marginBottom: "8px",
-    color: "#334155",
-    fontWeight: "600",
-  },
-  input: {
-    width: "100%",
-    padding: "13px",
-    marginBottom: "20px",
-    border: "1px solid #cbd5e1",
-    borderRadius: "8px",
-    fontSize: "15px",
-    boxSizing: "border-box",
-  },
-  button: {
-    width: "100%",
-    padding: "14px",
-    background: "#2563eb",
-    color: "white",
-    border: "none",
-    borderRadius: "8px",
-    fontSize: "16px",
-    fontWeight: "bold",
-    cursor: "pointer",
-  },
-  success: {
-    background: "#dcfce7",
-    color: "#166534",
-    padding: "15px",
-    borderRadius: "8px",
-    fontSize: "14px",
-    lineHeight: "1.5",
-  },
-  footer: {
-    marginTop: "25px",
-    color: "#64748b",
-    fontSize: "14px",
-  },
-  link: {
-    color: "#2563eb",
-    fontWeight: "bold",
-    textDecoration: "none",
-  },
-};

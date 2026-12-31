@@ -1,7 +1,7 @@
-
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
+import Navbar from "../src/components/Navbar";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -15,8 +15,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "My Website",
-  description: "Welcome to my Next.js application",
+  title: "Mero App",
+  description: "Welcome to Mero App",
 };
 
 export default function RootLayout({
@@ -29,8 +29,16 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
-        {children}
+      <body className="min-h-screen bg-slate-50 font-sans text-slate-900">
+        <div className="flex min-h-screen flex-col">
+          <Navbar />
+
+          {children}
+
+          <footer className="border-t border-slate-200 bg-white px-4 py-5 text-center text-sm text-slate-500">
+            © Mero App. All rights reserved.
+          </footer>
+        </div>
       </body>
     </html>
   );

@@ -1,67 +1,145 @@
-
 "use client";
 
 import { useState } from "react";
 import Link from "next/link";
 
+import { useForm } from "react-hook-form";
+import { classValidatorResolver } from "@hookform/resolvers/class-validator";
+
+import { LoginForm } from "../../src/validation/forms";
+
+const inputClass =
+  "mt-2 w-full rounded-xl border bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100";
+
 export default function LoginPage() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [message, setMessage] = useState("");
 
-  const handleLogin = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<LoginForm>({
+    resolver: classValidatorResolver(LoginForm),
+    mode: "onTouched",
+    defaultValues: {
+      email: "",
+      password: "",
+    },
+  });
 
-    if (!email || !password) {
-      alert("Please enter your email and password.");
-      return;
-    }
-
-    alert("Login form submitted successfully!");
+  const onSubmit = () => {
+    setMessage(
+      "Your login form passed validation. Real sign-in needs a connected backend."
+    );
   };
 
   return (
-    <main style={styles.container}>
-      <div style={styles.card}>
-        <h1 style={styles.heading}>Welcome Back!</h1>
-        <p style={styles.subtitle}>
-          Please login to your account
-        </p>
+    <main className="flex flex-1 items-center justify-center bg-gradient-to-br from-indigo-50 via-white to-purple-50 px-4 py-12">
+      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-200/50 sm:p-8">
+        <div className="text-center">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-100 text-2xl font-bold text-indigo-600">
+            M
+          </div>
 
-        <form onSubmit={handleLogin}>
-          <label style={styles.label}>Email Address</label>
-          <input
-            type="email"
-            placeholder="Enter your email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            style={styles.input}
-            required
-          />
+          <h1 className="mt-5 text-3xl font-bold text-slate-900">
+            Welcome Back
+          </h1>
 
-          <label style={styles.label}>Password</label>
-          <input
-            type="password"
-            placeholder="Enter your password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            style={styles.input}
-            required
-          />
+          <p className="mt-2 text-sm text-slate-500">
+            Login to your Mero App account.
+          </p>
+        </div>
 
-          <div style={styles.forgot}>
-            <Link href="/forget-password">
+        <form
+          noValidate
+          onSubmit={handleSubmit(onSubmit)}
+          className="mt-8 space-y-5"
+        >
+          <div>
+            <label
+              htmlFor="email"
+              className="text-sm font-semibold text-slate-700"
+            >
+              Email Address
+            </label>
+
+            <input
+              id="email"
+              type="email"
+              placeholder="Enter your email"
+              autoComplete="email"
+              {...register("email")}
+              className={`${inputClass} ${
+                errors.email ? "border-red-400" : "border-slate-300"
+              }`}
+            />
+
+            {errors.email && (
+              <p className="mt-1 text-sm text-red-600">
+                {errors.email.message}
+              </p>
+            )}
+          </div>
+
+          <div>
+            <label
+              htmlFor="password"
+              className="text-sm font-semibold text-slate-700"
+            >
+              Password
+            </label>
+
+            <input
+              id="password"
+              type="password"
+              placeholder="Enter your password"
+              autoComplete="current-password"
+              {...register("password")}
+              className={`${inputClass} ${
+                errors.password ? "border-red-400" : "border-slate-300"
+              }`}
+            />
+
+            {errors.password && (
+              <p className="mt-1 text-sm text-red-600">
+                {errors.password.message}
+              </p>
+            )}
+          </div>
+
+          <div className="text-right">
+            <Link
+              href="/forget-password"
+              className="text-sm font-semibold text-indigo-600 hover:text-indigo-700"
+            >
               Forgot Password?
             </Link>
           </div>
 
-          <button type="submit" style={styles.button}>
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="w-full rounded-xl bg-indigo-600 px-4 py-3 font-semibold text-white shadow-lg shadow-indigo-200 transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+          >
             Login
           </button>
+
+          {message && (
+            <p
+              role="status"
+              className="rounded-xl bg-blue-50 p-3 text-sm text-blue-700"
+            >
+              {message}
+            </p>
+          )}
         </form>
 
-        <p style={styles.footer}>
+        <p className="mt-7 text-center text-sm text-slate-600">
           Don't have an account?{" "}
-          <Link href="/register" style={styles.link}>
+          <Link
+            href="/register"
+            className="font-semibold text-indigo-600 hover:text-indigo-700"
+          >
             Register
           </Link>
         </p>
@@ -69,74 +147,3 @@ export default function LoginPage() {
     </main>
   );
 }
-
-const styles: { [key: string]: React.CSSProperties } = {
-  container: {
-    minHeight: "100vh",
-    display: "flex",
-    justifyContent: "center",
-    alignItems: "center",
-    background: "linear-gradient(135deg, #dbeafe, #ede9fe)",
-    padding: "20px",
-  },
-  card: {
-    width: "100%",
-    maxWidth: "420px",
-    background: "#ffffff",
-    padding: "40px",
-    borderRadius: "16px",
-    boxShadow: "0 10px 35px rgba(0,0,0,0.12)",
-  },
-  heading: {
-    textAlign: "center",
-    color: "#1e293b",
-    fontSize: "30px",
-    marginBottom: "10px",
-  },
-  subtitle: {
-    textAlign: "center",
-    color: "#64748b",
-    marginBottom: "30px",
-  },
-  label: {
-    display: "block",
-    marginBottom: "8px",
-    color: "#334155",
-    fontWeight: "600",
-  },
-  input: {
-    width: "100%",
-    padding: "13px",
-    marginBottom: "20px",
-    border: "1px solid #cbd5e1",
-    borderRadius: "8px",
-    fontSize: "15px",
-    boxSizing: "border-box",
-  },
-  forgot: {
-    textAlign: "right",
-    marginBottom: "22px",
-    fontSize: "14px",
-  },
-  button: {
-    width: "100%",
-    padding: "14px",
-    background: "#2563eb",
-    color: "white",
-    border: "none",
-    borderRadius: "8px",
-    fontSize: "16px",
-    fontWeight: "bold",
-    cursor: "pointer",
-  },
-  footer: {
-    textAlign: "center",
-    marginTop: "25px",
-    color: "#64748b",
-  },
-  link: {
-    color: "#2563eb",
-    fontWeight: "bold",
-    textDecoration: "none",
-  },
-};
